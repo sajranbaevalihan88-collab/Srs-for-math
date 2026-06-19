@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>СРС — Вариационный ряд</title>
+<style>
+  :root{
+    --page-w: 210mm;
+    --margin: 20mm;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#5b5e62;font-family:"Times New Roman", Times, serif;}
+
+  .page{
+    width: var(--page-w);
+    min-height: 297mm;
+    background:#fff;
+    margin: 24px auto;
+    padding: var(--margin);
+    box-shadow: 0 0 10px rgba(0,0,0,.35);
+    position:relative;
+  }
+
+  /* ---------- TITLE PAGE (точная копия присланного файла) ---------- */
+  .title-page{ display:flex; flex-direction:column; min-height: calc(297mm - 2*var(--margin)); }
+  .t-center{ text-align:center; }
+  .t-bold{ font-weight:700; }
+  .t-ministry{ font-size:13pt; font-weight:700; text-align:center; line-height:1.35; }
+  .t-college{ font-size:13pt; font-weight:700; text-align:center; margin-top:2pt; }
+  .t-logo{ text-align:center; margin: 16mm 0 10mm; }
+  .t-logo img{ height: 18mm; }
+  .t-discipline{ font-size:18pt; font-weight:700; text-align:center; margin-top:6mm; }
+  .t-srs{ font-size:64pt; font-weight:700; text-align:center; line-height:1; margin: 10mm 0 6mm; }
+  .t-theme{ font-size:18pt; font-weight:700; text-align:center; margin: 0 0 14mm; }
+  .t-meta{ margin-top:auto; font-size:18pt; font-weight:700; text-align:right; line-height:1.7; }
+  .t-footer{ font-size:13pt; font-weight:700; text-align:center; margin-top:14mm; }
+
+  /* ---------- CONTENT PAGES ---------- */
+  .content{ font-size:14pt; line-height:1.5; color:#000; }
+  .content p{ margin:0 0 6pt 0; text-align:justify; text-indent:1.25cm; }
+  .content p.no-indent{ text-indent:0; }
+  .content h2{ font-size:14pt; font-weight:700; text-align:center; margin:0 0 10pt; }
+  .content h3{ font-size:14pt; font-weight:700; text-align:left; text-indent:1.25cm; margin:14pt 0 6pt; }
+  .content .center{ text-align:center; text-indent:0; }
+  .content .formula{ text-align:center; text-indent:0; margin:8pt 0; }
+
+  .toc-item{ display:flex; align-items:baseline; margin:0 0 8pt; text-indent:0; }
+  .toc-item .label{ white-space:nowrap; }
+  .toc-item .dots{ flex:1; overflow:hidden; white-space:nowrap; margin:0 4px; letter-spacing:2px; }
+  .toc-item .dots::after{ content:"......................................................................................................"; }
+  .toc-item .num{ white-space:nowrap; }
+
+  table.freq{ border-collapse:collapse; margin:10pt auto; font-size:14pt; }
+  table.freq td{ border:1px solid #000; padding:4px 14px; text-align:center; }
+
+  ul.lit{ margin:0; padding-left:1.25cm; }
+  ul.lit li{ margin-bottom:6pt; text-align:justify; }
+
+  @media print{
+    body{ background:none; }
+    .page{ box-shadow:none; margin:0; page-break-after:always; }
+    .page:last-child{ page-break-after:auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== ТИТУЛЬНЫЙ ЛИСТ ===================== -->
+<div class="page title-page">
+  <div class="t-ministry">МИНИСТЕРСТВО НАУКИ ВЫСШЕГО ОБРАЗОВАНИЯ И ИННОВАЦИЙ КЫРГЫЗСКОЙ РЕСПУБЛИКИ</div>
+  <div class="t-college">«ИННОВАЦИОНННЫЙ КОЛЛЕДЖ АЙТИ и БИЗНЕСА»</div>
+
+  <div class="t-logo"><img src="data:image/png;base64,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" alt="логотип"></div>
+
+  <div class="t-discipline">&#x201C;Математикa&#x201D;</div>
+
+  <div class="t-srs">СРС</div>
+
+  <div class="t-theme">Задание: Тема: Что называется вариационным рядом?</div>
+
+  <div class="t-meta">
+    <div>Выполнил(а) : группы ПКС&#8209;6&#8209;25</div>
+    <div>cтудент : Сайранбаев А</div>
+    <div>Проверил(а): Доноев Т</div>
+  </div>
+
+  <div class="t-footer">МАНАС - 2026</div>
+</div>
+
+<!-- ===================== СОДЕРЖАНИЕ ===================== -->
+<div class="page content">
+  <h2>СОДЕРЖАНИЕ</h2>
+
+  <div class="toc-item"><span class="label">1. Введение</span><span class="dots"></span><span class="num">3</span></div>
+  <div class="toc-item"><span class="label">2. Теоретические основы вариационного ряда</span><span class="dots"></span><span class="num">4</span></div>
+  <div class="toc-item"><span class="label">3. Практические задания по статистике</span><span class="dots"></span><span class="num">5</span></div>
+  <div class="toc-item"><span class="label">4. Практические задания по вероятности</span><span class="dots"></span><span class="num">6</span></div>
+  <div class="toc-item"><span class="label">5. Практические задания по производной</span><span class="dots"></span><span class="num">7</span></div>
+  <div class="toc-item"><span class="label">6. Практические задания по интегралам</span><span class="dots"></span><span class="num">8</span></div>
+  <div class="toc-item"><span class="label">7. Практические задания по комбинаторике</span><span class="dots"></span><span class="num">9</span></div>
+  <div class="toc-item"><span class="label">Заключение</span><span class="dots"></span><span class="num">10</span></div>
+  <div class="toc-item"><span class="label">Список литературы</span><span class="dots"></span><span class="num">11</span></div>
+
+  <h2 style="margin-top:24pt;">1. Введение</h2>
+
+  <p>Математическая статистика — это один из наиболее практичных разделов математики. Именно она позволяет анализировать данные, полученные в ходе наблюдений или экспериментов, делать выводы и описывать закономерности. В школьной программе 11 класса этот раздел завершает курс алгебры и помогает понять, как математика работает в реальной жизни: в медицине, экономике, спорте, социологии.</p>
+
+  <p>Тема данной самостоятельной работы — «Что называется вариационным рядом?». Это один из ключевых терминов математической статистики. Вариационный ряд — это упорядоченная запись данных выборки, и именно с него начинается любой статистический анализ. Без умения составлять вариационный ряд невозможно правильно найти ни среднее значение, ни моду, ни медиану.</p>
+
+  <p>Тема актуальна, потому что обработка данных — это навык, нужный в любой профессии. Врач анализирует результаты анализов, экономист — финансовые показатели, тренер — результаты спортсменов. Все они используют именно те методы, которые описываются в данной работе. Поэтому важно не просто знать определение вариационного ряда, но и уметь его составлять и работать с ним на практике.</p>
+
+  <p>Цель данной работы — изучить понятие вариационного ряда, рассмотреть его основные числовые характеристики и применить полученные знания при решении практических задач. В работе последовательно рассматриваются теория, затем задания по каждой теме второго модуля: статистика, вероятность, производная, интеграл и комбинаторика.</p>
+
+  <p>Для достижения поставленной цели в работе решены следующие задачи: изучены определения и формулы вариационного ряда; рассмотрены числовые характеристики выборки; выполнены практические задания по всем темам модуля. Работа завершается заключением с выводами и списком использованной литературы.</p>
+
+  <p>Изучение данной темы помогает не только подготовиться к экзамену, но и сформировать аналитическое мышление, которое пригодится в дальнейшей учёбе и профессиональной деятельности. Умение «читать» данные — это важный навык в современном мире, где информации становится всё больше и всё важнее уметь её правильно интерпретировать.</p>
+
+  <h2 style="margin-top:18pt;">2. Теоретические основы вариационного ряда</h2>
+
+  <p>Вариационный ряд — это последовательность числовых значений выборки, записанных в порядке возрастания (от наименьшего к наибольшему). Если выборка содержит n элементов x₁, x₂, ..., xₙ, то вариационный ряд записывается так, что выполняется условие:</p>
+  <p class="center">x₁ ≤ x₂ ≤ x₃ ≤ ... ≤ xₙ</p>
+
+  <p>Каждое отдельное значение в выборке называется вариантой. Количество всех элементов выборки называется объёмом выборки и обозначается n. Число раз, сколько данная варианта встречается в выборке, называется частотой и обозначается nᵢ. Сумма всех частот равна объёму выборки: n₁ + n₂ + ... + nₖ = n.</p>
+
+  <p>Относительная частота wᵢ показывает, какую долю от всей выборки составляет данная варианта:</p>
+  <p class="center">wᵢ = nᵢ / n,  где Σwᵢ = 1</p>
+
+  <p>Таблица, в которой перечислены все различные варианты и соответствующие им частоты, называется таблицей частот или статистическим рядом.</p>
+
+  <p>Основные числовые характеристики вариационного ряда: <b>Среднее арифметическое x̄</b> — среднее значение всех элементов выборки:</p>
+  <p class="center">x̄ = (x₁·n₁ + x₂·n₂ + ... + xₖ·nₖ) / n</p>
+
+  <p><b>Мода Mo</b> — значение, которое встречается в выборке наибольшее число раз (наибольшая частота).</p>
+
+  <p><b>Медиана Me</b> — значение, стоящее в середине вариационного ряда. При нечётном n медиана — это элемент на позиции (n+1)/2. При чётном n медиана равна среднему двух средних элементов: Me = (x<sub>n/2</sub> + x<sub>n/2+1</sub>) / 2.</p>
+
+  <p><b>Размах выборки R</b> — разность наибольшего и наименьшего значений:</p>
+  <p class="center">R = xmax − xmin = xₙ − x₁</p>
+
+  <h2 style="margin-top:18pt;">3. Практические задания по статистике</h2>
+
+  <p class="no-indent" style="text-indent:1.25cm;"><b>Задание 1. Найти среднее арифметическое ряда данных</b></p>
+  <p>Дано: 4, 9, 3, 7, 6, 9, 4, 8, 6, 4. Найти среднее арифметическое.</p>
+  <p><b>Решение:</b> Сложим все значения и разделим на их количество:</p>
+  <p class="center">x̄ = (4+9+3+7+6+9+4+8+6+4) / 10 = 60 / 10 = 6</p>
+  <p>Ответ: x̄ = 6.</p>
+
+  <p><b>Задание 2. Найти моду выборки</b></p>
+  <p>Дано: 5, 3, 7, 5, 8, 5, 3, 9, 5, 7. Найти моду.</p>
+  <p><b>Решение:</b> Подсчитаем, сколько раз встречается каждое значение:</p>
+  <p class="center">3 → 2 раза;&nbsp; 5 → 4 раза;&nbsp; 7 → 2 раза;&nbsp; 8 → 1 раз;&nbsp; 9 → 1 раз.</p>
+  <p>Наибольшая частота равна 4, она соответствует значению 5.</p>
+  <p>Ответ: Mo = 5.</p>
+
+  <p><b>Задание 3. Найти медиану выборки</b></p>
+  <p>Дано: 12, 7, 15, 9, 11, 7, 14, 10, 8, 13. Найти медиану.</p>
+  <p><b>Решение:</b> Запишем данные в виде вариационного ряда:</p>
+  <p class="center">7, 7, 8, 9, 10, 11, 12, 13, 14, 15.</p>
+  <p>n = 10 (чётное), поэтому Me = (x₅ + x₆) / 2 = (10 + 11) / 2 = 10,5.</p>
+  <p>Ответ: Me = 10,5.</p>
+
+  <p><b>Задание 4. Построить таблицу частот</b></p>
+  <p>Дано: 6, 8, 7, 8, 6, 9, 8, 7, 6, 8, 9, 6. Составить вариационный ряд и таблицу частот.</p>
+  <p><b>Решение:</b></p>
+  <p>Вариационный ряд: 6, 6, 6, 6, 7, 7, 8, 8, 8, 8, 9, 9. n = 12.</p>
+  <table class="freq">
+    <tr><td>xᵢ</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+    <tr><td>nᵢ</td><td>4</td><td>2</td><td>4</td><td>2</td></tr>
+    <tr><td>wᵢ</td><td>1/3</td><td>1/6</td><td>1/3</td><td>1/6</td></tr>
+  </table>
+  <p class="center">Проверка: 4+2+4+2 = 12 = n ✓;&nbsp; 1/3+1/6+1/3+1/6 = 1 ✓</p>
+
+  <p><b>Задание 5. Построить диаграмму по статистическим данным</b></p>
+  <p>Дано: таблица частот из Задания 4.</p>
+  <p>Для построения столбчатой диаграммы по оси X откладываем значения вариант (6, 7, 8, 9), а по оси Y — соответствующие частоты (4, 2, 4, 2). Высота каждого столбца равна частоте данного значения. Диаграмма наглядно показывает, что значения 6 и 8 встречаются одинаково часто и являются наиболее распространёнными в данной выборке. Мода Mo = 6 и Mo = 8 (два моды, ряд бимодальный).</p>
+
+  <p><b>Задание 18. Элементы математической статистики</b></p>
+  <p>Дано: результаты 8 учеников — 72, 85, 91, 85, 78, 91, 85, 68.</p>
+  <p><b>Решение:</b></p>
+  <p>Вариационный ряд: 68, 72, 78, 85, 85, 85, 91, 91.</p>
+  <p class="center">x̄ = (68+72+78+85+85+85+91+91) / 8 = 655 / 8 ≈ 81,9.</p>
+  <p>Mo = 85 (встречается 3 раза).</p>
+  <p>Me = (x₄ + x₅) / 2 = (85 + 85) / 2 = 85.</p>
+  <p>R = 91 − 68 = 23.</p>
+
+  <h2 style="margin-top:18pt;">4. Практические задания по вероятности</h2>
+
+  <p>Классическое определение вероятности: P(A) = m/n, где m — число благоприятных исходов, n — общее число равновозможных исходов.</p>
+
+  <p><b>Задание 6. Найти вероятность случайного события</b></p>
+  <p>В урне 4 красных, 3 синих и 5 зелёных шара. Наугад достают один шар. Найти вероятность того, что шар окажется синим.</p>
+  <p><b>Решение:</b> n = 4+3+5 = 12 (всего шаров), m = 3 (синих шаров).</p>
+  <p class="center">P(синий) = m/n = 3/12 = 1/4 = 0,25.</p>
+  <p>Ответ: P = 0,25.</p>
+
+  <p><b>Задание 7. Классическое определение вероятности</b></p>
+  <p>Бросают стандартную игральную кость (числа 1–6). Найти вероятность выпадения числа больше 4.</p>
+  <p><b>Решение:</b> Благоприятные исходы: 5 и 6 → m = 2. Всего исходов: n = 6.</p>
+  <p class="center">P(больше 4) = 2/6 = 1/3 ≈ 0,333.</p>
+  <p>Ответ: P = 1/3.</p>
+
+  <p><b>Задание 8. Найти вероятность противоположного события</b></p>
+  <p>Вероятность того, что деталь окажется годной, равна P(A) = 0,92. Найти вероятность того, что деталь окажется бракованной.</p>
+  <p><b>Решение:</b> P(Ā) = 1 − P(A) = 1 − 0,92 = 0,08.</p>
+  <p>Ответ: P(Ā) = 0,08.</p>
+
+  <p><b>Задание 9. Сложение вероятностей несовместных событий</b></p>
+  <p>Вероятность выпадения 1 при броске кубика — P(A) = 1/6, вероятность выпадения 2 — P(B) = 1/6. События несовместны. Найти P(A+B).</p>
+  <p><b>Решение:</b> Теорема сложения: P(A+B) = P(A) + P(B) = 1/6 + 1/6 = 2/6 = 1/3.</p>
+  <p>Ответ: P(A+B) = 1/3.</p>
+
+  <p><b>Задание 10. Умножение вероятностей независимых событий</b></p>
+  <p>Монету подбрасывают дважды. Найти вероятность выпадения орла оба раза.</p>
+  <p><b>Решение:</b> P(A) = 1/2, P(B) = 1/2. События независимы.</p>
+  <p class="center">P(A·B) = P(A) · P(B) = 1/2 · 1/2 = 1/4 = 0,25.</p>
+  <p>Ответ: P = 0,25.</p>
+
+  <p><b>Задание 17. Вероятность случайного события</b></p>
+  <p>В классе 12 отличников из 30 учеников. Случайно вызывают одного ученика. Найти вероятность того, что он отличник.</p>
+  <p><b>Решение:</b> P = m/n = 12/30 = 2/5 = 0,4.</p>
+  <p>Ответ: P = 0,4.</p>
+
+  <h2 style="margin-top:18pt;">5. Практические задания по производной</h2>
+
+  <p>Основные правила дифференцирования: (xⁿ)' = n·xⁿ⁻¹; (sinx)' = cosx; (cosx)' = −sinx; (eˣ)' = eˣ; (ln x)' = 1/x; (C)' = 0.</p>
+
+  <p><b>Задание 11. Производная и её применение</b></p>
+  <p>Найти производную функции f(x) = x⁴ − 4x³ + 6 и определить промежутки возрастания и убывания.</p>
+  <p><b>Решение:</b></p>
+  <p>f'(x) = 4x³ − 12x² = 4x²(x − 3).</p>
+  <p>Приравняем к нулю: 4x²(x−3) = 0 → x = 0, x = 3.</p>
+  <p>Знак f'(x):</p>
+  <p>при x &lt; 0: f'(x) &lt; 0 (убывает);</p>
+  <p>при 0 &lt; x &lt; 3: f'(x) &lt; 0 (убывает);</p>
+  <p>при x &gt; 3: f'(x) &gt; 0 (возрастает).</p>
+  <p>f(3) = 81 − 108 + 6 = −21 (точка минимума).</p>
+  <p>Ответ: функция убывает на (−∞; 3), возрастает на (3; +∞), минимум f(3) = −21.</p>
+
+  <p><b>Задание 12. Исследование функции с помощью производной</b></p>
+  <p>Исследовать функцию y = x³ − 3x² − 9x + 5.</p>
+  <p><b>Решение:</b></p>
+  <p>y' = 3x² − 6x − 9 = 3(x² − 2x − 3) = 3(x−3)(x+1).</p>
+  <p>y' = 0: x₁ = −1, x₂ = 3.</p>
+  <p>На (−∞; −1): y' &gt; 0 → возрастает.</p>
+  <p>На (−1; 3): y' &lt; 0 → убывает.</p>
+  <p>На (3; +∞): y' &gt; 0 → возрастает.</p>
+  <p>y(−1) = −1 − 3 + 9 + 5 = 10 (максимум).</p>
+  <p>y(3) = 27 − 27 − 27 + 5 = −22 (минимум).</p>
+  <p>Ответ: max y(−1) = 10, min y(3) = −22.</p>
+
+  <p><b>Задание 21. Производная и её применение</b></p>
+  <p>Найти экстремумы функции y = 2x² − 8x + 3.</p>
+  <p><b>Решение:</b></p>
+  <p>y' = 4x − 8.</p>
+  <p>y' = 0: 4x − 8 = 0 → x = 2.</p>
+  <p>При x &lt; 2: y' &lt; 0 (убывает); при x &gt; 2: y' &gt; 0 (возрастает).</p>
+  <p>Значит, x = 2 — точка минимума.</p>
+  <p>y(2) = 2·4 − 8·2 + 3 = 8 − 16 + 3 = −5.</p>
+  <p>Ответ: min y(2) = −5.</p>
+
+  <p><b>Задание 22. Исследование функции с помощью производной</b></p>
+  <p>Для исследования функции с помощью производной выполняют следующие шаги: 1) находят область определения; 2) вычисляют первую производную f'(x); 3) находят критические точки из уравнения f'(x) = 0; 4) определяют знак f'(x) на каждом промежутке; 5) находят экстремумы; 6) находят вторую производную для определения выпуклости/вогнутости; 7) строят таблицу значений и график функции.</p>
+
+  <h2 style="margin-top:18pt;">6. Практические задания по интегралам</h2>
+
+  <p>Таблица основных первообразных:</p>
+  <p class="center">∫xⁿ dx = xⁿ⁺¹ / (n+1) + C&nbsp; (n ≠ −1)</p>
+  <p class="center">∫(1/x) dx = ln|x| + C</p>
+  <p class="center">∫eˣ dx = eˣ + C</p>
+  <p class="center">∫sin x dx = −cos x + C</p>
+  <p class="center">∫cos x dx = sin x + C</p>
+  <p>Формула Ньютона–Лейбница: ∫[a;b] f(x) dx = F(b) − F(a)</p>
+
+  <p><b>Задание 13. Первообразная и интеграл</b></p>
+  <p>Найти: F(x) для f(x) = 5x⁴ − 3x² + 2x − 7.</p>
+  <p><b>Решение:</b> По таблице первообразных:</p>
+  <p class="center">∫(5x⁴ − 3x² + 2x − 7) dx = 5 · x⁵/5 − 3 · x³/3 + 2 · x²/2 − 7x + C</p>
+  <p class="center">= x⁵ − x³ + x² − 7x + C.</p>
+  <p>Проверка: (x⁵ − x³ + x² − 7x + C)' = 5x⁴ − 3x² + 2x − 7 = f(x) ✓</p>
+  <p>Ответ: F(x) = x⁵ − x³ + x² − 7x + C.</p>
+
+  <p><b>Задание 14. Формула Ньютона–Лейбница</b></p>
+  <p>Вычислить ∫[1;4] (3x² − 2x + 1) dx.</p>
+  <p><b>Решение:</b></p>
+  <p>Найдём первообразную: F(x) = 3 · x³/3 − 2 · x²/2 + x = x³ − x² + x.</p>
+  <p>По формуле Ньютона–Лейбница:</p>
+  <p>∫[1;4] = F(4) − F(1)</p>
+  <p>F(4) = 64 − 16 + 4 = 52</p>
+  <p>F(1) = 1 − 1 + 1 = 1</p>
+  <p>Ответ: ∫[1;4] (3x² − 2x + 1) dx = 52 − 1 = 51.</p>
+
+  <p><b>Задание 24. Найти первообразную функции</b></p>
+  <p>Найти F(x) для f(x) = sin x + 3cos x − 2eˣ.</p>
+  <p><b>Решение:</b> По таблице:</p>
+  <p class="center">∫sin x dx = −cos x + C₁</p>
+  <p class="center">∫3cos x dx = 3sin x + C₂</p>
+  <p class="center">∫2eˣ dx = 2eˣ + C₃</p>
+  <p>F(x) = −cos x + 3sin x − 2eˣ + C.</p>
+  <p>Ответ: F(x) = −cos x + 3sin x − 2eˣ + C.</p>
+
+  <h2 style="margin-top:18pt;">7. Практические задания по комбинаторике</h2>
+
+  <p>Основные формулы комбинаторики:</p>
+  <p class="center">Перестановки: Pₙ = n!</p>
+  <p class="center">Размещения: Aₙᵏ = n! / (n−k)!</p>
+  <p class="center">Сочетания: Cₙᵏ = n! / (k! · (n−k)!)</p>
+  <p class="center">Бином Ньютона: (a+b)ⁿ = Σ Cₙᵏ · aⁿ⁻ᵏ · bᵏ, k=0,1,...,n</p>
+
+  <p><b>Задание 15. Комбинаторные соединения</b></p>
+  <p>Найти P₆, A₈², C₁₀³.</p>
+  <p><b>Решение:</b></p>
+  <p>P₆ = 6! = 1 · 2 · 3 · 4 · 5 · 6 = 720.</p>
+  <p>A₈² = 8! / (8−2)! = 8! / 6! = 8 · 7 = 56.</p>
+  <p>C₁₀³ = 10! / (3! · 7!) = (10 · 9 · 8) / (3 · 2 · 1) = 720 / 6 = 120.</p>
+  <p>Ответ: P₆ = 720; A₈² = 56; C₁₀³ = 120.</p>
+
+  <p><b>Задание 16. Бином Ньютона</b></p>
+  <p>Разложить (x + 2)⁴ по формуле бинома Ньютона.</p>
+  <p><b>Решение:</b> a = x, b = 2, n = 4.</p>
+  <p class="center">(x+2)⁴ = C₄⁰·x⁴ + C₄¹·x³·2 + C₄²·x²·4 + C₄³·x·8 + C₄⁴·16</p>
+  <p>C₄⁰ = 1; C₄¹ = 4; C₄² = 6; C₄³ = 4; C₄⁴ = 1.</p>
+  <p class="center">= 1·x⁴ + 4·x³·2 + 6·x²·4 + 4·x·8 + 1·16</p>
+  <p class="center">= x⁴ + 8x³ + 24x² + 32x + 16.</p>
+  <p>Ответ: (x+2)⁴ = x⁴ + 8x³ + 24x² + 32x + 16.</p>
+
+  <p><b>Задание 19. Найти число перестановок</b></p>
+  <p>Сколькими способами можно расставить 8 книг на полке?</p>
+  <p><b>Решение:</b> P₈ = 8! = 40320.</p>
+  <p>Ответ: 40320 способов.</p>
+
+  <p><b>Задание 20. Найти число размещений</b></p>
+  <p>Из 10 спортсменов нужно отобрать 3 для занятия 1-го, 2-го и 3-го мест. Сколько возможных итогов?</p>
+  <p><b>Решение:</b> Порядок важен → размещения.</p>
+  <p>A₁₀³ = 10! / (10−3)! = 10 · 9 · 8 = 720.</p>
+  <p>Ответ: 720 вариантов.</p>
+
+  <p><b>Задание 21. Найти число сочетаний</b></p>
+  <p>Из 9 студентов нужно выбрать 4 для участия в олимпиаде. Сколько способов?</p>
+  <p><b>Решение:</b> Порядок не важен → сочетания.</p>
+  <p>C₉⁴ = 9! / (4! · 5!) = (9 · 8 · 7 · 6) / (4 · 3 · 2 · 1) = 3024 / 24 = 126.</p>
+  <p>Ответ: 126 способов.</p>
+
+  <p><b>Задание 22. Разложить по формуле бинома Ньютона</b></p>
+  <p>Разложить (a − 3)³.</p>
+  <p><b>Решение:</b> a = a, b = −3, n = 3.</p>
+  <p class="center">(a−3)³ = C₃⁰·a³ + C₃¹·a²·(−3) + C₃²·a·(−3)² + C₃³·(−3)³</p>
+  <p class="center">= 1·a³ + 3·a²·(−3) + 3·a·9 + 1·(−27)</p>
+  <p class="center">= a³ − 9a² + 27a − 27.</p>
+  <p>Ответ: (a−3)³ = a³ − 9a² + 27a − 27.</p>
+
+  <p><b>Задание 23. Комбинаторная задача прикладного характера</b></p>
+  <p>В группе 6 студентов. Нужно выбрать делегацию из 2 человек. Сколькими способами это можно сделать?</p>
+  <p><b>Решение:</b> Порядок при выборе не важен → сочетания.</p>
+  <p>C₆² = 6! / (2! · 4!) = (6 · 5) / (2 · 1) = 30 / 2 = 15.</p>
+  <p>Ответ: 15 способов.</p>
+
+  <h2 style="margin-top:18pt;">Заключение</h2>
+
+  <p>В ходе выполнения данной самостоятельной работы были изучены основные понятия и методы математической статистики, а также смежные темы второго модуля курса алгебры 11 класса.</p>
+
+  <p>Главной темой работы стал вариационный ряд. Было установлено, что вариационный ряд — это упорядоченная по возрастанию последовательность числовых значений выборки. Именно с составления вариационного ряда начинается обработка любых статистических данных. На его основе вычисляются основные числовые характеристики: среднее арифметическое (x̄), мода (Mo), медиана (Me) и размах (R). Каждая из этих характеристик описывает выборку с определённой стороны и вместе они дают полную картину распределения данных.</p>
+
+  <p>В практической части работы были решены задания по всем темам второго модуля. В блоке по статистике выполнены задачи на нахождение среднего арифметического, моды, медианы и построение таблицы частот. В разделе по теории вероятностей применялось классическое определение вероятности, теоремы сложения и умножения, а также нахождение вероятности противоположного события. При работе с производной были найдены критические точки, экстремумы функций и проведено полное исследование. В заданиях по интегралам использовались таблица первообразных и формула Ньютона–Лейбница. В комбинаторике применялись формулы перестановок, размещений, сочетаний и бинома Ньютона.</p>
+
+  <p>Выполнение данной работы позволило не только повторить и систематизировать теоретический материал, но и убедиться в том, что математические методы широко применяются в реальной жизни. Умение работать со статистическими данными, вычислять вероятности, анализировать функции и считать комбинаторные величины — всё это составляет основу математической грамотности, необходимой в современном обществе.</p>
+
+  <h2 style="margin-top:18pt;">Список литературы</h2>
+  <ul class="lit">
+    <li>Алимов Ш.А. и др. Алгебра и начала математического анализа. 10–11 классы. — М.: Просвещение, 2022.</li>
+    <li>Никольский С.М. и др. Алгебра и начала анализа. 11 класс. — М.: Просвещение, 2020.</li>
+    <li>Гмурман В.Е. Теория вероятностей и математическая статистика. — М.: Юрайт, 2019.</li>
+    <li>Демидович Б.П. Сборник задач и упражнений по математическому анализу. — М.: АСТ, 2021.</li>
+    <li>Кудрявцев Л.Д. Краткий курс математического анализа. — М.: Физматлит, 2020.</li>
+  </ul>
+</div>
+
+</body>
+</html>
